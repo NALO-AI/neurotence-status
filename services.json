@@ -1,0 +1,36 @@
+{
+  "name": "Neurotence",
+  "reportThreshold": 15,
+  "failuresBeforeIssue": 2,
+  "reportsUrl": "https://sentinel.neurotence.com/v1/report-counts",
+  "services": [
+    { "id": "kyro", "name": "Kyro", "desc": "Kyro AI website, chat, search, sign-in and app updates", "logo": "assets/kyro.png", "checks": [
+      { "label": "Website", "url": "https://kyroai.site" },
+      { "label": "Chat API", "url": "https://api.kyroai.site" },
+      { "label": "Search", "url": "https://search.naloai.site" },
+      { "label": "Credits & billing", "url": "https://credits.naloai.site/health" },
+      { "label": "Sign-in", "url": "https://auth.naloai.site" },
+      { "label": "App updates", "url": "https://kyro-app-updates.neurotence.com/android/latest.json" } ] },
+    { "id": "temti", "name": "Temti", "desc": "Messaging web app, desktop app, downloads & auto-updates", "logo": "assets/temti.png", "checks": [
+      { "label": "Website", "url": "https://temti.naloai.site" },
+      { "label": "Messages API", "url": "https://messages.neurotence.com/health" },
+      { "label": "Desktop releases", "url": "https://github.com/NALO-AI/temti-desktop-releases" } ] },
+    { "id": "neurotence", "name": "Neurotence", "desc": "Main websites, account sign-in and appeals", "logo": "assets/neurotence.png", "checks": [
+      { "label": "neurotence.com", "url": "https://neurotence.com" },
+      { "label": "naloai.site", "url": "https://naloai.site" },
+      { "label": "Account sign-in", "url": "https://auth.naloai.site" },
+      { "label": "Appeals", "url": "https://appeals.naloai.site" },
+      { "label": "Error monitoring", "url": "https://sentinel.neurotence.com/health" } ] },
+    { "id": "hub", "name": "Neurotence Hub", "desc": "Web version of the Neurotence app", "logo": "assets/hub.svg", "checks": [
+      { "label": "Website", "url": "https://hub.neurotence.com" } ] },
+    { "id": "mentormind", "name": "MentorMind", "desc": "AI study partner", "logo": "assets/mentormind.jpg", "checks": [
+      { "label": "Website", "url": "https://mentormind.site" },
+      { "label": "AI service", "url": "https://mentormindai.naloai.site" } ] },
+    { "id": "sorpost", "name": "Sorpost", "desc": "Sorpost website", "logo": "assets/sorpost.png", "checks": [
+      { "label": "Website", "url": "https://sorpost.naloai.site" } ] },
+    { "id": "live", "name": "NALO AI Live", "desc": "Live streaming website", "logo": "assets/live.png", "checks": [
+      { "label": "Website", "url": "https://live.naloai.site" } ] },
+    { "id": "zenton", "name": "Zenton", "desc": "Zenton website", "logo": "assets/zenton.png", "checks": [
+      { "label": "Website", "url": "https://zenton.site" } ] }
+  ]
+}

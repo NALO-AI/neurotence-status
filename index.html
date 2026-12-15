@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neurotence Status</title>
+<meta name="description" content="Live status of Neurotence, Kyro, Temti and every other Neurotence service.">
+<meta name="theme-color" content="#0b0b12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b0b12;--card:#13131d;--line:#23233a;--text:#f2f2f8;--mute:#9a9ab3;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.brand img{height:26px;width:auto;display:block}
+.brand span{color:var(--mute);font-weight:500;border-left:1px solid var(--line);padding-left:14px}
+.back{color:var(--mute);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;transition:.15s}
+.back:hover{color:var(--text);border-color:#3a3a5c}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.hero .dot{width:16px;height:16px;border-radius:50%;flex:none;background:var(--mute)}
+.hero.operational{border-color:#1d4a30}.hero.operational .dot{background:var(--ok);box-shadow:0 0 0 6px rgba(34,197,94,.15)}
+.hero.issues{border-color:#5a3d0e}.hero.issues .dot{background:var(--warn);box-shadow:0 0 0 6px rgba(245,158,11,.15)}
+.hero.outage{border-color:#5a1b1b}.hero.outage .dot{background:var(--bad);box-shadow:0 0 0 6px rgba(239,68,68,.15)}
+.hero h1{margin:0;font-size:22px;font-weight:650;letter-spacing:-.01em}
+.hero p{margin:4px 0 0;color:var(--mute);font-size:13.5px}
+.grid{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.top{display:flex;align-items:center;gap:14px}
+.logo{width:42px;height:42px;border-radius:11px;object-fit:contain;background:#0b0b12;flex:none;padding:4px}
+.logo.cover{object-fit:cover;padding:0}
+.name{font-weight:600;font-size:16px}
+.desc{color:var(--mute);font-size:13px}
+.grow{flex:1;min-width:0}
+.badge{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;white-space:nowrap;flex:none}
+.badge.operational{background:rgba(34,197,94,.12);color:#4ade80}
+.badge.issues{background:rgba(245,158,11,.14);color:#fbbf24}
+.badge.outage{background:rgba(239,68,68,.14);color:#f87171}
+.checks{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:7px}
+.chk{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#c9c9dc}
+.chk i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.chk.down i{background:var(--bad)}
+.chk b{font-weight:500;flex:1}
+.chk em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.reason{margin-top:10px;font-size:13px;color:#fbbf24}
+footer{margin-top:34px;text-align:center;color:var(--mute);font-size:13px}
+footer a{color:var(--mute)}
+.err{color:var(--mute);text-align:center;padding:40px 0}
+@media (max-width:520px){.hero{padding:20px}.top{flex-wrap:wrap}.badge{margin-left:56px}.brand span{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="https://neurotence.com"><img src="assets/neurotence-wordmark.png" alt="Neurotence"><span>Status</span></a>
+    <a class="back" href="https://neurotence.com">Back to neurotence.com</a>
+  </header>
+  <section id="hero" class="hero"><div class="dot"></div><div><h1>Checking systems…</h1><p>&nbsp;</p></div></section>
+  <h2 style="display:none">Services</h2>
+  <main id="list" class="grid"></main>
+  <footer>Checked automatically every 5 minutes · <a href="https://neurotence.com">neurotence.com</a></footer>
+</div>
+<script>
+(function(){
+  var NAMES={operational:'Operational',issues:'Issues',outage:'Outage'};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+  function ago(iso){var m=Math.round((Date.now()-new Date(iso))/60000);if(m<1)return'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);return h<24?h+' h ago':new Date(iso).toLocaleString()}
+  fetch('status.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    var bad=d.services.filter(function(s){return s.status!=='operational'});
+    var hero=document.getElementById('hero');
+    hero.className='hero '+(bad.length?d.overall:'operational');
+    hero.querySelector('h1').textContent=bad.length?'Possible issues with '+list(bad.map(function(s){return s.name})):'All systems operational';
+    hero.querySelector('p').textContent='Updated '+ago(d.updated)+' · '+new Date(d.updated).toLocaleString();
+    document.getElementById('list').innerHTML=d.services.map(function(s){
+      var cover=/\.(jpg|jpeg)$/.test(s.logo)||s.id==='zenton'?' cover':'';
+      return '<article class="card"><div class="top"><img class="logo'+cover+'" src="'+esc(s.logo)+'" alt=""><div class="grow"><div class="name">'+esc(s.name)+'</div><div class="desc">'+esc(s.desc)+'</div></div><span class="badge '+s.status+'">'+NAMES[s.status]+'</span></div>'
+        +(s.reason?'<div class="reason">'+esc(s.reason)+'</div>':'')
+        +'<div class="checks">'+s.checks.map(function(c){return '<div class="chk'+(c.ok?'':' down')+'"><i></i><b>'+esc(c.label)+'</b><em>'+(c.ok?c.ms+' ms':'Down')+'</em></div>'}).join('')+'</div></article>';
+    }).join('');
+  }).catch(function(){
+    document.getElementById('hero').querySelector('h1').textContent='Status unavailable';
+    document.getElementById('list').innerHTML='<div class="err">Could not load the latest status. Please refresh in a minute.</div>';
+  });
+})();
+</script>
+</body>
+</html>
