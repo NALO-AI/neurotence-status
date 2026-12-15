@@ -21,7 +21,7 @@
       { "label": "Account sign-in", "url": "https://auth.naloai.site" },
       { "label": "Appeals", "url": "https://appeals.naloai.site" },
       { "label": "Error monitoring", "url": "https://sentinel.neurotence.com/health" } ] },
-    { "id": "hub", "name": "Neurotence Hub", "desc": "Web version of the Neurotence app", "logo": "assets/hub.svg", "checks": [
+    { "id": "hub", "name": "Neurotence Hub", "desc": "Web version of the Neurotence app", "logo": "assets/hub.png", "checks": [
       { "label": "Website", "url": "https://hub.neurotence.com" } ] },
     { "id": "mentormind", "name": "MentorMind", "desc": "AI study partner", "logo": "assets/mentormind.jpg", "checks": [
       { "label": "Website", "url": "https://mentormind.site" },
