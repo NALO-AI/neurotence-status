@@ -8,7 +8,7 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(readFileSync(join(dir, 'services.json'), 'utf8'));
 let prev = { services: [] };
 if (existsSync(join(dir, 'status.json'))) prev = JSON.parse(readFileSync(join(dir, 'status.json'), 'utf8'));
-else if (!process.env.NO_PREV) { try { prev = await (await fetch('https://status.neurotence.com/status.json?t=' + Date.now(), { signal: AbortSignal.timeout(8000) })).json(); } catch {} }
+else if (!process.env.NO_PREV) { try { prev = await (await fetch('https://status.naloai.site/status.json?t=' + Date.now(), { signal: AbortSignal.timeout(8000) })).json(); } catch {} }
 const prevFails = Object.fromEntries((prev.services || []).map(s => [s.id, s.failStreak || 0]));
 async function probe(url) {
   const t = Date.now();

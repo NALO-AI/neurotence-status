@@ -1,5 +1,5 @@
 (function () {
-  var BASE = 'https://status.neurotence.com';
+  var BASE = 'https://status.naloai.site';
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   fetch(BASE + '/status.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
