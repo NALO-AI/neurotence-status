@@ -1,32 +1,24 @@
-name: Status
+# The status page is hosted on Cloudflare Pages (project neurotence-status, connected to this repo).
+# Pages runs `node check.mjs` on every build and publishes the repo root. Pushes to main build
+# automatically; this workflow only asks Cloudflare for a fresh build every 5 minutes so the
+# health checks stay current. The hook URL lives in the CF_DEPLOY_HOOK repository secret.
+name: Refresh status
 on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: refresh
+  cancel-in-progress: false
 jobs:
-  deploy:
+  refresh:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: node check.mjs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Trigger Cloudflare Pages build
+        env:
+          HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "CF_DEPLOY_HOOK secret is missing"; exit 1; }
+          curl -fsS -X POST "$HOOK" >/dev/null && echo "build requested"
